@@ -494,7 +494,10 @@ async def get_booking_analytics(current_user: User = Depends(get_current_user)):
         raise HTTPException(status_code=403, detail="Admin access required")
     
     # Get all bookings
-    bookings = await db.bookings.find().to_list(length=None)
+    bookings_raw = await db.bookings.find().to_list(length=None)
+    
+    # Parse bookings to remove MongoDB ObjectIds
+    bookings = [parse_from_mongo(booking) for booking in bookings_raw]
     
     # Calculate analytics
     total_bookings = len(bookings)
@@ -516,6 +519,16 @@ async def get_booking_analytics(current_user: User = Depends(get_current_user)):
             if booking.get('status') == 'Cancelled':
                 monthly_data[month]['cancelled'] += 1
     
+    # Prepare recent bookings without ObjectIds
+    recent_bookings = []
+    for booking in bookings[-10:] if bookings else []:
+        # Remove any remaining ObjectId fields and ensure JSON serializable
+        clean_booking = {}
+        for key, value in booking.items():
+            if key != '_id':  # Skip MongoDB _id field
+                clean_booking[key] = value
+        recent_bookings.append(clean_booking)
+    
     return {
         "summary": {
             "total_bookings": total_bookings,
@@ -526,7 +539,7 @@ async def get_booking_analytics(current_user: User = Depends(get_current_user)):
         },
         "probability_distribution": probabilities,
         "monthly_trends": monthly_data,
-        "recent_bookings": bookings[-10:] if bookings else []
+        "recent_bookings": recent_bookings
     }
 
 @api_router.get("/")
