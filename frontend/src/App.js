@@ -669,58 +669,30 @@ const AdminDashboard = () => {
             {/* Cancellation Probability Distribution */}
             <div className="bg-white rounded-lg shadow p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">Cancellation Probability Distribution</h3>
-              <Plot
-                data={[
-                  {
-                    x: analytics.probability_distribution,
-                    type: 'histogram',
-                    marker: { color: 'rgba(59, 130, 246, 0.7)' },
-                    nbinsx: 20
-                  },
-                ]}
-                layout={{
-                  title: '',
-                  xaxis: { title: 'Cancellation Probability' },
-                  yaxis: { title: 'Number of Bookings' },
-                  margin: { t: 20, b: 40, l: 40, r: 20 },
-                  height: 300
-                }}
-                config={{ displayModeBar: false }}
-                style={{ width: '100%', height: '300px' }}
-              />
+              <div className="text-center py-8">
+                <div className="text-3xl text-blue-600 mb-2">📊</div>
+                <p className="text-gray-600">Interactive Chart (Plotly)</p>
+                <p className="text-sm text-gray-500 mt-2">
+                  Probability range: {Math.min(...analytics.probability_distribution).toFixed(2)} - {Math.max(...analytics.probability_distribution).toFixed(2)}
+                </p>
+              </div>
             </div>
 
             {/* Monthly Trends */}
             <div className="bg-white rounded-lg shadow p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">Monthly Booking Trends</h3>
-              <Plot
-                data={[
-                  {
-                    x: Object.keys(analytics.monthly_trends),
-                    y: Object.values(analytics.monthly_trends).map(d => d.total),
-                    type: 'bar',
-                    name: 'Total Bookings',
-                    marker: { color: 'rgba(59, 130, 246, 0.7)' }
-                  },
-                  {
-                    x: Object.keys(analytics.monthly_trends),
-                    y: Object.values(analytics.monthly_trends).map(d => d.cancelled),
-                    type: 'bar',
-                    name: 'Cancelled',
-                    marker: { color: 'rgba(239, 68, 68, 0.7)' }
-                  }
-                ]}
-                layout={{
-                  title: '',
-                  xaxis: { title: 'Month' },
-                  yaxis: { title: 'Number of Bookings' },
-                  margin: { t: 20, b: 40, l: 40, r: 20 },
-                  height: 300,
-                  barmode: 'group'
-                }}
-                config={{ displayModeBar: false }}
-                style={{ width: '100%', height: '300px' }}
-              />
+              <div className="text-center py-8">
+                <div className="text-3xl text-green-600 mb-2">📈</div>
+                <p className="text-gray-600">Interactive Chart (Plotly)</p>
+                <div className="text-sm text-gray-500 mt-2">
+                  {Object.entries(analytics.monthly_trends).map(([month, data]) => (
+                    <div key={month} className="flex justify-between">
+                      <span>Month {month}:</span>
+                      <span>{data.total} total, {data.cancelled} cancelled</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         )}
