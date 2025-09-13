@@ -242,12 +242,9 @@ test_plan:
     - "Room Management API"
     - "Booking Management API"
     - "Analytics API for Admin Dashboard"
-  stuck_tasks:
-    - "Authentication System with Role-based Routing"
-    - "User Dashboard with Room Booking"
-    - "Admin Dashboard with Plotly Visualizations"
-  test_all: false
-  test_priority: "high_first"
+  stuck_tasks: []
+  test_all: true
+  test_priority: "completed"
 
 agent_communication:
   - agent: "main"
